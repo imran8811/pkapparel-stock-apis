@@ -34,7 +34,7 @@ final class AccountApiTest extends BuyerApiTestCase
             'Never the password hash or staff notes',
         );
         self::assertSame(self::EMAIL, $session['customer']['email'], 'Emails are kept in lower case');
-        self::assertSame('Retailer or shop', $session['customer']['business_type_label']);
+        self::assertSame('Shopkeeper', $session['customer']['business_type_label']);
         self::assertFalse($session['customer']['email_verified']);
 
         $valid = ['email' => self::OTHER, 'password' => self::PASSWORD, 'company_name' => 'Bilal Traders', 'contact_name' => 'Bilal Ahmed',

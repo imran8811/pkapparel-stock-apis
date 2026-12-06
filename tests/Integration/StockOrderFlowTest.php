@@ -288,6 +288,7 @@ final class StockOrderFlowTest extends BuyerApiTestCase
         self::assertSame(4, $this->sets(), 'The cancelled order never held stock');
         $subjects = $this->subjectsTo(self::BUYER);
         self::assertContains("Reminder: payment for order {$unpaid} | PK Apparel Stock", $subjects);
+        self::assertStringContainsString('Please pay by ' . $placed->modify('+6 days')->format('j M Y') . '.', $this->mailLog(), 'The reminder names the last day to pay');
         self::assertContains("Order {$unpaid} was cancelled | PK Apparel Stock", $subjects);
 
         // The daily job runs once a day.

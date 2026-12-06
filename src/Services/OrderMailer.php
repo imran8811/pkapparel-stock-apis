@@ -216,11 +216,11 @@ final class OrderMailer
     }
 
     /**
-     * The reminder for an unpaid order, which says when it will be cancelled.
+     * The reminder for an unpaid order, with the last day to pay (pay_by); the daily job cancels it the day after.
      *
      * @param array<string, mixed> $order buyer's view (with the payment details)
      */
-    public function paymentReminder(array $order, string $cancelOn): void
+    public function paymentReminder(array $order): void
     {
         $due = self::money($order['amounts']['due_cents']);
         $this->toBuyer($order, "Reminder: payment for order {$order['order_no']}", [
@@ -228,7 +228,7 @@ final class OrderMailer
             'intro' => sprintf('We have not received the payment of %s for your order yet. Your sets are only taken out of stock for you once it is confirmed, so they may sell out.', $due),
             'facts' => ['Payment due' => $due, 'Payment reference' => $order['order_no']],
             'paragraphs' => [
-                sprintf('If we do not receive it by %s, the order is cancelled automatically.', Format::date($cancelOn)),
+                sprintf('Please pay by %s. If the payment has not arrived by then, the order is cancelled automatically.', Format::date((string) $order['pay_by'])),
                 'Already paid? Tell us the transaction ID on the Confirm payment page. Changed your mind? You can cancel the order on your order page.',
             ],
             'stockPayment' => $order['payment_details'] ?? [],

@@ -15,7 +15,7 @@ final class Customer
     public const STATUSES = ['active', 'blocked'];
 
     public const BUSINESS_TYPES = [
-        'retailer' => 'Retailer or shop',
+        'retailer' => 'Shopkeeper',
         'wholesaler' => 'Wholesaler',
     ];
 

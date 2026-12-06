@@ -107,7 +107,7 @@ final class DailyJob
             // Count the reminder first, so a failing mail server never causes repeated reminders.
             $this->orders->countReminder($order['id']);
             $this->orders->addEvent($order['id'], 'reminder', null, null, 'Payment reminder sent', 'system', null, false);
-            $this->mailer->paymentReminder($this->service->present($order, false), $placed->modify("+{$cancelDays} days")->format('Y-m-d'));
+            $this->mailer->paymentReminder($this->service->present($order, false));
 
             return 'reminded';
         }

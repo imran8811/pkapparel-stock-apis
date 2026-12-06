@@ -1,6 +1,6 @@
 {
     "name": "pkapparel/stock-api",
-    "description": "PK Apparel stock REST API (stock.pkapparel.com): plain PHP MVC, no framework",
+    "description": "PK Apparel stock REST API (www.stock.pkapparel.com): plain PHP MVC, no framework",
     "type": "project",
     "license": "proprietary",
     "require": {

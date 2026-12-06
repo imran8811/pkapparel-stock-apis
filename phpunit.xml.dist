@@ -9,6 +9,8 @@
     <php>
         <!-- Tests must never send real emails: they are written to storage/logs/mail-*.log -->
         <env name="MAIL_DRIVER" value="log" force="true"/>
+        <!-- The links in those emails point here, whatever WEB_URL the computer running the tests has. -->
+        <env name="WEB_URL" value="http://localhost:3000" force="true"/>
     </php>
     <testsuites>
         <testsuite name="unit">

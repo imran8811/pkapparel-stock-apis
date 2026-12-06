@@ -18,7 +18,7 @@ return [
 
     // The stock website, for links in emails.
     'web' => [
-        'url' => Env::get('WEB_URL', 'https://stock.pkapparel.com'),
+        'url' => Env::get('WEB_URL', 'https://www.stock.pkapparel.com'),
     ],
 
     'db' => [
@@ -37,9 +37,9 @@ return [
         'username' => Env::get('MAIL_USERNAME', ''),
         'password' => Env::get('MAIL_PASSWORD', ''),
         'encryption' => Env::get('MAIL_ENCRYPTION', 'ssl'),
-        // The stock emails come from order@pkapparel.com, as the old stock pages' did.
-        'from_address' => Env::get('MAIL_FROM_ADDRESS', 'order@pkapparel.com'),
-        'from_name' => Env::get('MAIL_FROM_NAME', 'PK Apparel'),
+        // The stock emails come from its own mailbox, stock@pkapparel.com (owner decision 2026-12-06).
+        'from_address' => Env::get('MAIL_FROM_ADDRESS', 'stock@pkapparel.com'),
+        'from_name' => Env::get('MAIL_FROM_NAME', 'PK Apparel Stock'),
     ],
 
     'paths' => [

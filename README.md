@@ -1,6 +1,6 @@
 # PK Apparel stock API
 
-The REST API behind the PK Apparel stock website (stock.pkapparel.com), served at `stock-api.pkapparel.com`: plain PHP 8.2+ (no framework) on MySQL.
+The REST API behind the PK Apparel stock website (www.stock.pkapparel.com), served at `stock-api.pkapparel.com`: plain PHP 8.2+ (no framework) on MySQL.
 It is a project of its own, with its own database. It shares nothing with the wholesale or retail websites or their APIs.
 
 **Only the stock website talks to it.** The Next.js website (the `pkapparel-stock` repository) calls it from its server.
@@ -81,6 +81,7 @@ php bin/create-staff.php --name="Your Name" --email=you@example.com
   - `POST /v1/account/stock-orders` places the cart as an order: the buyer's email must be confirmed (403 `email_unverified`), every line must still be orderable (409 `cart_changed`), the order must reach the smallest order, and the total must be the one the buyer saw (409 `totals_changed`). The order keeps copies of its lines and of the delivery address; the cart is emptied. At most 10 orders an hour per account.
   - Delivery is `cargo` (we book the cargo to the buyer's city; the buyer pays the cargo company on arrival) or `pickup` (the buyer collects it).
   - Order numbers look like `PK-261205-482` (the date in Pakistan and three random digits).
+  - While unpaid, an order has a last day to pay (`pay_by`: the day it was placed plus the days to pay, less one); the order page and the reminder email name it.
   - **Stock is not held for unpaid orders.** The sets leave the stock when staff confirm the payment (`StockOrders::deduct`) and go back if a paid order is cancelled.
   - Statuses: `awaiting_payment` → `payment_review` (the buyer reported a payment) → `confirmed` (paid, being packed) → `shipped` (sent by cargo, with the cargo company and bilty number) → `delivered`; a pickup order goes from `confirmed` to `delivered` ("collected"). `cancelled`: by the buyer while the order is unpaid and no payment is reported, or by staff until the order is sent, with a reason (a paid order's sets go back into stock).
   - Every change goes into the order's history (`order_events`) with who made it. Staff add notes the buyer never sees.
@@ -110,8 +111,8 @@ php bin/create-staff.php --name="Your Name" --email=you@example.com
 
 `php bin/cron.php` runs every 15 minutes. Once a day (Pakistan date) it:
 
-- reminds the buyer of an unpaid order (no payment reported) once, 2 days after it was placed, with the payment details;
-- cancels orders still unpaid after the days set under Admin → Settings → Stock (7 to start), and tells the buyer. Their stock was never held, so nothing changes in the stock;
+- reminds the buyer of an unpaid order (no payment reported) once, 2 days after it was placed, with the payment details and the last day to pay;
+- cancels unpaid orders with no payment reported the day after their last day to pay, and tells the buyer. The days to pay are set under Admin → Settings → Order rules (7 to start, counting the day the order was placed). Their stock was never held, so nothing changes in the stock. Orders with a payment reported or partly paid are left for staff;
 - deletes guest carts untouched for 30 days, expired logins, email links that expired over 30 days ago, and rate-limit counters older than a day.
 
 It records when it ran (`daily_job` in `settings`). Running it more often, or twice at once, does no harm. On cPanel, add it under *Cron Jobs*, every 15 minutes:
@@ -139,9 +140,9 @@ It records when it ran (`daily_job` in `settings`). Running it more often, or tw
 ## Email
 
 - **In development,** use `MAIL_DRIVER=log`: emails are written to `storage/logs/mail-YYYY-MM-DD.log` instead of being sent. The tests always do this.
-- **On the hosting,** the stock emails come from **order@pkapparel.com**, as the old stock pages' did. Use that mailbox (cPanel → *Email Accounts*), then set `MAIL_DRIVER=smtp`, `MAIL_HOST` and `MAIL_PORT` from cPanel → Email Accounts → Connect Devices (Secure SSL/TLS settings: usually `mail.pkapparel.com`, port 465, `MAIL_ENCRYPTION=ssl`), `MAIL_USERNAME=order@pkapparel.com` and the mailbox password in `MAIL_PASSWORD`. Shared hosting usually blocks outside mail servers such as Gmail's.
+- **On the hosting,** the stock emails come from **stock@pkapparel.com**, the stock's own mailbox (owner decision 2026-12-06). Create it in cPanel (*Email Accounts*) if it does not exist yet, then set `MAIL_DRIVER=smtp`, `MAIL_HOST` and `MAIL_PORT` from cPanel → Email Accounts → Connect Devices (Secure SSL/TLS settings: usually `mail.pkapparel.com`, port 465, `MAIL_ENCRYPTION=ssl`), `MAIL_USERNAME=stock@pkapparel.com` and the mailbox password in `MAIL_PASSWORD`. Shared hosting usually blocks outside mail servers such as Gmail's.
 - Until `MAIL_HOST`, `MAIL_USERNAME` and `MAIL_PASSWORD` are all filled in, emails go to the mail log and a warning is logged. A failed send is logged in `storage/logs/api-<date>.log` ("Email could not be sent").
 - **Emails to the buyer**, each with a link to the order's page: confirm your email address (after signup and after a change of address), reset your password; the order placed (with the payment details), payment report received, payment confirmed (with the PDF receipt) or not confirmed (with the reason), the payment reminder, sent by cargo, delivered or collected, and cancelled (by staff, by the buyer, or for no payment).
 - **Emails to staff**, at the contact email (Admin → Settings), each with a link to the order in the admin: a new order, a payment reported, and an order cancelled by the buyer.
 - The text version of each email keeps the addresses of its web links ("View your order (https://…)").
-- The footer of every email shows the phone and email from Admin → Settings. They start as the wholesale website's number (+92 3 000-911-000, WhatsApp 923000911000) and order@pkapparel.com.
+- The footer of every email shows the phone and email from Admin → Settings. They start as the wholesale website's number (+92 3 000-911-000, WhatsApp 923000911000) and stock@pkapparel.com.

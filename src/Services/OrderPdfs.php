@@ -48,7 +48,7 @@ final class OrderPdfs
         $html = self::renderTemplate("{$templates}/{$template}.php", $data + [
             'company' => $this->settings->get('company', []),
             'contact' => $this->settings->get('contact', []),
-            'website' => preg_replace('#^https?://#', '', rtrim($this->config->string('web.url', 'https://stock.pkapparel.com'), '/')),
+            'website' => preg_replace('#^https?://#', '', rtrim($this->config->string('web.url', 'https://www.stock.pkapparel.com'), '/')),
             // The owner's original logo file (129×136 px is about 280 dpi at the printed size).
             'logo' => 'data:image/png;base64,' . base64_encode((string) file_get_contents($templates . '/logo.png')),
         ]);

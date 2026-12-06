@@ -3,7 +3,7 @@
 -- to the buyer of an order that has something to pay.
 --
 -- company, contact: who sells and how buyers reach us. The contact starts as pkapparel.com's phone and WhatsApp number
--- and order@pkapparel.com (the same as the old stock pages); staff can change them.
+-- and stock@pkapparel.com, the stock's own mailbox (owner decision 2026-12-06); staff can change them.
 -- stock: min_sets_per_order (the smallest order), dispatch_days (days to send a paid order), payment_days (an unpaid
 -- order is cancelled after this many days: its stock was never held), and where and when buyers collect an order.
 -- stock_payment: the accounts buyers pay into (bank, JazzCash, Easypaisa).
@@ -18,7 +18,7 @@ CREATE TABLE settings (
 
 INSERT INTO settings (name, value, is_public) VALUES
 ('company', '{"name":"PK Apparel","legal_name":null,"address":null,"city":"Lahore","postal_code":null}', 1),
-('contact', '{"phone":"+92 3 000-911-000","whatsapp":"923000911000","email":"order@pkapparel.com"}', 1),
+('contact', '{"phone":"+92 3 000-911-000","whatsapp":"923000911000","email":"stock@pkapparel.com"}', 1),
 ('stock', '{"min_sets_per_order":1,"dispatch_days":2,"payment_days":7,"pickup_address":null,"pickup_hours":null}', 0),
 ('stock_payment', '{"bank_name":null,"account_title":null,"account_number":null,"iban":null,"jazzcash_name":null,"jazzcash_number":null,"easypaisa_name":null,"easypaisa_number":null,"notes":null}', 0);
 
